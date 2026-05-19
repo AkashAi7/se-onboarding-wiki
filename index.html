@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SE Onboarding Flow & Wiki Integration</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f5;
+    --bg-info: #e8f4fd;
+    --bg-success: #e6f4ea;
+    --bg-warning: #fff8e1;
+    --text-primary: #1a1a1a;
+    --text-secondary: #595959;
+    --text-tertiary: #8a8a8a;
+    --text-info: #0c6ebd;
+    --text-success: #1a7d34;
+    --text-warning: #8a6200;
+    --border-tertiary: rgba(0,0,0,0.12);
+    --border-secondary: rgba(0,0,0,0.22);
+    --border-info: #90c8f0;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1e1e1e;
+      --bg-secondary: #2a2a2a;
+      --bg-info: #0d2d45;
+      --bg-success: #0d2e1a;
+      --bg-warning: #2e2200;
+      --text-primary: #e8e8e8;
+      --text-secondary: #a0a0a0;
+      --text-tertiary: #666666;
+      --text-info: #60b0f0;
+      --text-success: #5cc87a;
+      --text-warning: #f0c040;
+      --border-tertiary: rgba(255,255,255,0.1);
+      --border-secondary: rgba(255,255,255,0.2);
+      --border-info: #1e5a8a;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 32px 20px;
+  }
+
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  .page-header {
+    margin-bottom: 28px;
+  }
+
+  .page-header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .page-header p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Stage nav */
+  .stage-nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .stage-btn {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border-secondary);
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+
+  .stage-btn:hover {
+    background: var(--bg-info);
+    color: var(--text-info);
+    border-color: var(--border-info);
+  }
+
+  .stage-btn.active {
+    background: var(--bg-info);
+    color: var(--text-info);
+    border-color: var(--border-info);
+    font-weight: 500;
+  }
+
+  /* Layout */
+  .flow-area {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .left-panel { flex: 1.1; min-width: 0; }
+  .right-panel { width: 264px; flex-shrink: 0; }
+
+  @media (max-width: 720px) {
+    .flow-area { flex-direction: column; }
+    .right-panel { width: 100%; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Timeline bar */
+  .timeline-bar {
+    display: flex;
+    height: 5px;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    background: var(--border-tertiary);
+  }
+
+  .tbar-fill {
+    background: var(--text-info);
+    opacity: 0.75;
+    border-radius: 3px;
+    transition: width 0.35s ease;
+  }
+
+  /* Meta row */
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .badge-day     { background: var(--bg-warning); color: var(--text-warning); }
+  .badge-week    { background: var(--bg-info);    color: var(--text-info); }
+  .badge-month   { background: var(--bg-success); color: var(--text-success); }
+
+  .stage-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  /* Step rows */
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid var(--border-tertiary);
+  }
+
+  .step-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .step-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 1px;
+  }
+
+  .step-dot.done   { background: var(--bg-success); color: var(--text-success); }
+  .step-dot.active { background: var(--bg-info);    color: var(--text-info); }
+  .step-dot.locked { background: var(--bg-secondary); color: var(--text-tertiary); }
+
+  .step-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+  }
+
+  .step-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* Tool chips */
+  .tool-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: var(--bg-secondary);
+    border: 0.5px solid var(--border-tertiary);
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: 3px 4px 3px 0;
+  }
+
+  /* Wiki refs */
+  .wiki-ref {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    border-left: 3px solid var(--border-info);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    text-decoration: none;
+  }
+
+  .wiki-ref:hover { background: var(--bg-info); }
+
+  .wiki-ref-path {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    line-height: 1.45;
+    flex: 1;
+  }
+
+  .wiki-ref-path strong { color: var(--text-info); font-weight: 500; }
+
+  .auto-badge {
+    font-size: 10px;
+    background: var(--bg-success);
+    color: var(--text-success);
+    padding: 2px 6px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  /* Wiki tree */
+  .wiki-tree {
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    line-height: 1.85;
+  }
+
+  .wiki-tree .hl {
+    color: var(--text-info);
+    font-weight: 500;
+  }
+
+  hr.divider {
+    border: none;
+    border-top: 0.5px solid var(--border-tertiary);
+    margin: 12px 0;
+  }
+
+  .tree-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  /* Next button */
+  .next-btn {
+    display: block;
+    width: 100%;
+    padding: 9px 18px;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-secondary);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+
+  .next-btn:hover {
+    background: var(--bg-info);
+    color: var(--text-info);
+    border-color: var(--border-info);
+  }
+
+  .next-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="page-header">
+    <h1>SE Onboarding Flow &amp; Azure DevOps Wiki Integration</h1>
+    <p>Interactive walkthrough of the 6-stage onboarding journey and how the wiki is read and auto-generated at each step.</p>
+  </div>
+
+  <div class="stage-nav" id="stageNav"></div>
+
+  <div class="meta-row">
+    <div id="stageBadge"></div>
+    <p class="stage-desc" id="stageDesc"></p>
+  </div>
+
+  <div class="timeline-bar">
+    <div class="tbar-fill" id="timelineFill" style="width:0%"></div>
+  </div>
+
+  <div class="flow-area">
+    <div class="left-panel">
+      <div class="card">
+        <p class="card-title">
+          <i class="ti ti-list-check" style="font-size:14px"></i>
+          Onboarding steps
+        </p>
+        <div id="stepsList"></div>
+      </div>
+      <div class="card">
+        <p class="card-title">
+          <i class="ti ti-tool" style="font-size:14px"></i>
+          Tools used this stage
+        </p>
+        <div id="toolsList"></div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="card">
+        <p class="card-title">
+          <i class="ti ti-book" style="font-size:14px"></i>
+          Wiki pages
+        </p>
+        <div id="wikiList"></div>
+        <hr class="divider">
+        <div class="tree-label">
+          <i class="ti ti-file-code" style="font-size:13px"></i>
+          File tree view
+        </div>
+        <div class="wiki-tree" id="wikiTree"></div>
+      </div>
+      <button class="next-btn" id="nextBtn" onclick="nextStage()">Next stage →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const stages = [
+  {
+    id: 0,
+    label: "Day 1",
+    badge: "badge-day",
+    badgeText: "Day 1",
+    desc: "First login — the platform auto-generates a personalised dashboard with access checklist, pod, and customers.",
+    progress: 8,
+    steps: [
+      { state:"active", label:"Login & profile hydration", sub:"Platform pulls SE profile from Entra ID, assigns domain (e.g. Developer) and segments." },
+      { state:"active", label:"Access setup checklist", sub:"Checks IDWeb & MyAccess APIs — shows live status for MSX, Azure sub, GitHub Enterprise, Dev Box." },
+      { state:"active", label:"Meet your pod", sub:"Org Explorer resolves manager, peers (SE B, SE C), CSA, GBB, and TSP automatically." },
+      { state:"locked", label:"Customer portfolio", sub:"Unlocked after access grants confirmed." },
+    ],
+    tools: ["Entra ID", "IDWeb", "MyAccess", "Org Explorer"],
+    wiki: [
+      { path: "Onboarding / Day1 /", file: "Welcome.md", auto: false },
+      { path: "Onboarding / Day1 /", file: "Access-Setup-Checklist.md", auto: false },
+      { path: "Onboarding / Access-Setup /", file: "IDWeb-Requests.md", auto: false },
+    ],
+    tree: [
+      { text:"SE-Onboarding-Wiki/", indent:0 },
+      { text:"└─ Onboarding/", indent:1 },
+      { text:"   ├─ Day1/", indent:2, hl:true },
+      { text:"   │  ├─ Welcome.md", indent:3, hl:true },
+      { text:"   │  └─ Access-Setup-Checklist.md", indent:3, hl:true },
+      { text:"   └─ Access-Setup/", indent:2 },
+      { text:"      └─ IDWeb-Requests.md", indent:3 },
+    ]
+  },
+  {
+    id: 1,
+    label: "Week 1",
+    badge: "badge-week",
+    badgeText: "Week 1",
+    desc: "Tool access granted — SE begins exploring MSX accounts and attends first pod meeting.",
+    progress: 22,
+    steps: [
+      { state:"done",   label:"Access setup complete", sub:"All critical systems granted: MSX, MSXI, Azure sub." },
+      { state:"active", label:"MSX account walkthrough", sub:"SE views assigned accounts with segment breakdown and opportunity pipeline." },
+      { state:"active", label:"MSXI propensity review", sub:"AI scores surface for all accounts — high propensity flagged for early outreach." },
+      { state:"active", label:"Pod 1:1s scheduled", sub:"Calendar invites sent to Manager B, SE B, SE C, CSA, GBB via Teams." },
+      { state:"locked", label:"Shadow first customer call", sub:"Scheduled for Day 4–5 with AE." },
+    ],
+    tools: ["MSX", "MSXI", "Customer360", "Teams"],
+    wiki: [
+      { path: "Onboarding / Week1 /", file: "First-Week-Guide.md", auto: false },
+      { path: "Onboarding / Week1 /", file: "Meet-Your-Pod.md", auto: false },
+      { path: "Tools / MSX /", file: "Overview.md", auto: false },
+      { path: "Tools / MSXI /", file: "Propensity-Models.md", auto: false },
+    ],
+    tree: [
+      { text:"SE-Onboarding-Wiki/", indent:0 },
+      { text:"├─ Onboarding / Week1/", indent:1, hl:true },
+      { text:"│  ├─ First-Week-Guide.md", indent:2, hl:true },
+      { text:"│  └─ Meet-Your-Pod.md", indent:2 },
+      { text:"└─ Tools/", indent:1 },
+      { text:"   ├─ MSX / Overview.md", indent:2, hl:true },
+      { text:"   └─ MSXI / Propensity-Models.md", indent:2 },
+    ]
+  },
+  {
+    id: 2,
+    label: "Week 2",
+    badge: "badge-week",
+    badgeText: "Week 2",
+    desc: "Learning phase — SE starts certification path and shadows customer calls. First customer account deep-dive.",
+    progress: 42,
+    steps: [
+      { state:"done",   label:"Fundamentals cert started", sub:"AZ-900 (or domain equivalent) launched on Cloud Academy. 45% complete." },
+      { state:"active", label:"Account deep-dives (top 3)", sub:"Contoso Ltd, TechStartup Inc, Fabrikam Corp reviewed with AE. Historical context surfaced." },
+      { state:"active", label:"Customer360 review", sub:"Activity timeline, past POCs, competitive signals, and stakeholder map accessed." },
+      { state:"active", label:"Shadow customer call", sub:"SE observes workshop with Contoso Ltd. Smart Activity Logging pre-fills the log form." },
+      { state:"locked", label:"Lead first customer meeting", sub:"Scheduled for Week 3 with mentor support." },
+    ],
+    tools: ["Cloud Academy", "Customer360", "MSX (Activity Log)", "Seismic"],
+    wiki: [
+      { path: "Playbooks / Developer /", file: "GitHub-Enterprise.md", auto: false },
+      { path: "Customer-Segments / ITUS /", file: "Account-Overview.md", auto: true },
+      { path: "Customer-Segments / ITUS / Contoso /", file: "Technical-Landscape.md", auto: true },
+    ],
+    tree: [
+      { text:"SE-Knowledge-Wiki/", indent:0 },
+      { text:"└─ Customer-Segments/", indent:1 },
+      { text:"   └─ ITUS-Commercial/", indent:2 },
+      { text:"      └─ Contoso Ltd/", indent:3, hl:true },
+      { text:"         ├─ Account-Overview.md ✦", indent:4, hl:true },
+      { text:"         └─ Technical-Landscape.md ✦", indent:4, hl:true },
+    ]
+  },
+  {
+    id: 3,
+    label: "Week 3–4",
+    badge: "badge-week",
+    badgeText: "Weeks 3–4",
+    desc: "Engagement phase — SE leads first customer meeting, logs activities, and documents technical findings in the Wiki.",
+    progress: 66,
+    steps: [
+      { state:"done",   label:"First customer meeting led", sub:"SE A leads GitHub Copilot workshop with Contoso Ltd (VP Engineering). Outcome: Positive." },
+      { state:"done",   label:"Activity auto-logged", sub:"Smart Activity Capture detects completed workshop, pre-fills MSX log for SE review." },
+      { state:"active", label:"Wiki auto-updated", sub:"Opportunity page for 'GitHub Enterprise Rollout' updated with activity and outcome." },
+      { state:"active", label:"Technical findings documented", sub:"SE authors Technical-Landscape.md for Contoso — reusable for pod handoffs." },
+      { state:"active", label:"30-day check-in with manager", sub:"Manager B reviews goal progress; adjusts focus areas." },
+    ],
+    tools: ["MSX (Activity Log)", "SE Dashboard", "Azure DevOps Wiki", "GetHelp"],
+    wiki: [
+      { path: "ITUS / Contoso / Opportunities / Developer /", file: "GitHub-Enterprise-Rollout.md", auto: true },
+      { path: "Customer-Segments / ITUS / Contoso /", file: "Technical-Landscape.md", auto: true },
+      { path: "Tools / SE-Dashboard /", file: "KPI-Tracking.md", auto: false },
+    ],
+    tree: [
+      { text:"SE-Knowledge-Wiki/", indent:0 },
+      { text:"└─ Customer-Segments / ITUS /", indent:1 },
+      { text:"   └─ Contoso Ltd / Opportunities/", indent:2 },
+      { text:"      └─ Developer/", indent:3, hl:true },
+      { text:"         └─ GitHub-Enterprise-Rollout.md ✦", indent:4, hl:true },
+    ]
+  },
+  {
+    id: 4,
+    label: "Month 2",
+    badge: "badge-month",
+    badgeText: "Month 2",
+    desc: "Ramp phase — SE runs independent POCs, advances certification, and contributes reusable wiki patterns.",
+    progress: 82,
+    steps: [
+      { state:"done",   label:"First POC completed", sub:"Azure IoT + Digital Twins pilot with Contoso Ltd. Outcome: Success. POC page auto-created." },
+      { state:"done",   label:"Certification progressing", sub:"AZ-900 passed. GitHub Foundations started. Exam voucher used." },
+      { state:"active", label:"Intelligence alerts actioned", sub:"Fabrikam Corp risk alert (30-day no contact) — SE schedules check-in call." },
+      { state:"active", label:"Learnings published to wiki", sub:"Reusable GitHub Copilot demo guide authored under Playbooks / Developer." },
+      { state:"active", label:"Wiki patterns reused by pod", sub:"SE B references Contoso opportunity page during Fabrikam account review." },
+    ],
+    tools: ["MSX", "MSXI (Alerts)", "SE Dashboard", "Azure DevOps Wiki", "Seismic"],
+    wiki: [
+      { path: "Playbooks / Developer /", file: "GitHub-Enterprise.md", auto: false },
+      { path: "ITUS / Contoso / Opportunities / Infra /", file: "Azure-IoT-Platform.md", auto: true },
+      { path: "Tools / SE-Dashboard /", file: "Certification-Progress.md", auto: false },
+    ],
+    tree: [
+      { text:"SE-Knowledge-Wiki/", indent:0 },
+      { text:"├─ Playbooks / Developer/", indent:1, hl:true },
+      { text:"│  └─ GitHub-Enterprise.md ← reused by pod", indent:2, hl:true },
+      { text:"└─ Customer-Segments / ITUS /", indent:1 },
+      { text:"   └─ Contoso / Opportunities / Infra/", indent:2 },
+      { text:"      └─ Azure-IoT-Platform.md ✦", indent:3, hl:true },
+    ]
+  },
+  {
+    id: 5,
+    label: "Ongoing",
+    badge: "badge-month",
+    badgeText: "Ongoing",
+    desc: "Full productivity — the wiki grows automatically with every engagement. SE becomes a knowledge contributor for future onboarding.",
+    progress: 100,
+    steps: [
+      { state:"done", label:"Wiki self-maintains", sub:"Every MSX activity log triggers auto-updates to account pages, opportunity timelines, and health scores." },
+      { state:"done", label:"New SE inherits context", sub:"When a colleague joins or territory transfers, full account history is instantly available." },
+      { state:"done", label:"Pod benefits from shared intel", sub:"GBB and CSA pulled in mid-deal access the same unified customer record automatically." },
+      { state:"done", label:"Playbooks enriched over time", sub:"Post-POC learnings and win/loss patterns feed back into domain playbooks for future SEs." },
+    ],
+    tools: ["MSX (Auto-sync)", "Customer360", "Azure DevOps Wiki", "MSXI", "SE Dashboard"],
+    wiki: [
+      { path: "Customer-Segments / [All Segments] /", file: "Account-Overview.md", auto: true },
+      { path: "Customer-Segments / [Account] / Opportunities /", file: "[Domain] / [Opp].md", auto: true },
+      { path: "Playbooks / [All Domains] /", file: "*.md (enriched)", auto: false },
+    ],
+    tree: [
+      { text:"SE-Knowledge-Wiki/", indent:0 },
+      { text:"├─ Customer-Segments/  ← auto-grows", indent:1, hl:true },
+      { text:"├─ Playbooks/          ← SE-enriched", indent:1, hl:true },
+      { text:"└─ Tools/              ← platform docs", indent:1 },
+    ]
+  }
+];
+
+let current = 0;
+
+function render() {
+  const s = stages[current];
+
+  // Nav
+  document.getElementById('stageNav').innerHTML = stages.map((st, i) =>
+    `<button class="stage-btn ${i === current ? 'active' : ''}" onclick="go(${i})">${st.label}</button>`
+  ).join('');
+
+  // Badge + desc
+  document.getElementById('stageBadge').innerHTML =
+    `<span class="badge ${s.badge}">${s.badgeText}</span>`;
+  document.getElementById('stageDesc').textContent = s.desc;
+
+  // Timeline
+  document.getElementById('timelineFill').style.width = s.progress + '%';
+
+  // Steps
+  const icons = { done: '✓', active: '●', locked: '○' };
+  document.getElementById('stepsList').innerHTML = s.steps.map(st => `
+    <div class="step-row">
+      <div class="step-dot ${st.state}">${icons[st.state]}</div>
+      <div>
+        <p class="step-label">${st.label}</p>
+        <p class="step-sub">${st.sub}</p>
+      </div>
+    </div>
+  `).join('');
+
+  // Tools
+  document.getElementById('toolsList').innerHTML = s.tools.map(t =>
+    `<span class="tool-chip"><i class="ti ti-tool" style="font-size:13px"></i>${t}</span>`
+  ).join('');
+
+  // Wiki refs
+  document.getElementById('wikiList').innerHTML = s.wiki.map(w => `
+    <div class="wiki-ref">
+      <i class="ti ti-file-text" style="font-size:14px;color:var(--text-info)"></i>
+      <div class="wiki-ref-path">
+        <span style="opacity:.65">${w.path}</span><br>
+        <strong>${w.file}</strong>
+      </div>
+      ${w.auto ? '<span class="auto-badge">auto</span>' : ''}
+    </div>
+  `).join('');
+
+  // Wiki tree
+  document.getElementById('wikiTree').innerHTML = s.tree.map(row =>
+    `<div style="padding-left:${row.indent * 10}px" class="${row.hl ? 'hl' : ''}">${row.text}</div>`
+  ).join('');
+
+  // Next button
+  const btn = document.getElementById('nextBtn');
+  btn.disabled = current >= stages.length - 1;
+  btn.textContent = current < stages.length - 1 ? 'Next stage →' : 'All stages complete ✓';
+}
+
+function go(i) { current = i; render(); }
+function nextStage() { if (current < stages.length - 1) { current++; render(); } }
+
+render();
+</script>
+</body>
+</html>
